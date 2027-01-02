@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>1. Vectors, Bases, and Dot Products - FAAI LAB</title>
+    <meta name="description" content="The same vector gets different numbers depending on the ruler, or basis, you measure it with. The dot product tells you how much two vectors point the same way.">
+    <meta name="author" content="JIBAEK JANG">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="FAAI LAB">
+    <meta property="og:title" content="1. Vectors, Bases, and Dot Products">
+    <meta property="og:description" content="The same vector gets different numbers depending on the ruler, or basis, you measure it with. The dot product tells you how much two vectors point the same way.">
+    <meta property="og:url" content="https://ax-lab-j.github.io/cs/linear-algebra-01-vectors-basis-dot-product/">
+    <meta property="article:published_time" content="2026-10-10T15:00:00+09:00">
+    <link rel="canonical" href="https://ax-lab-j.github.io/cs/linear-algebra-01-vectors-basis-dot-product/">
+
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="FAAI LAB">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/site/favicon.svg?v=4">
+    <link rel="apple-touch-icon" href="/assets/images/site/apple-touch-icon.png?v=4">
+    <link rel="stylesheet" href="/assets/fonts/pretendard/pretendard.css">
+    <link rel="stylesheet" href="/assets/css/site.css?v=1798901504">
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="bar">
+      <a class="brand" href="/"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round"><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 182.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 182.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 182.0"/><path stroke-width="4.5" opacity="1" d="M72.0 18.0 115.2 65.8"/><path stroke-width="4.5" opacity="1" d="M72.0 72.0 103.0 83.7"/><path stroke-width="4.5" opacity="1" d="M72.0 128.0 103.0 116.3"/><path stroke-width="4.5" opacity="1" d="M72.0 182.0 115.2 134.2"/><circle cx="146" cy="100" r="46" stroke-width="7"/><path stroke-width="10.5" stroke-linejoin="miter" d="M139.1 126.5V73.2H167.6M124.2 94.3H162.6M124.2 110.4H157.7"/></g><g fill="currentColor"><circle cx="18.0" cy="48.0" r="12"/><circle cx="18.0" cy="100.0" r="12"/><circle cx="18.0" cy="152.0" r="12"/><circle cx="72.0" cy="18.0" r="12"/><circle cx="72.0" cy="72.0" r="12"/><circle cx="72.0" cy="128.0" r="12"/><circle cx="72.0" cy="182.0" r="12"/></g></svg>
+<span>FAAI LAB</span></a>
+      <nav aria-label="Main">
+        <a href="/profile/">Profile</a>
+        <a href="/experience/">Experience</a>
+        <a href="/paper-review/">Paper Review</a>
+        <a href="/study/" class="on">Study</a>
+        <a href="/corporate-analysis/">Corporate Analysis</a>
+        
+      </nav>
+    </header>
+    <div class="hero post">
+      <div>
+        <h1>1. Vectors, Bases, and Dot Products</h1>
+        <p>Oct 10, 2026</p>
+        
+      </div>
+    </div>
+    <main id="content">
+      
+<article class="read has-toc">
+  
+  <aside class="toc">
+    <strong>Contents</strong>
+    <ul><li><a href="#1-vector-spaces-add-or-scale-and-you-stay-inside">1. Vector spaces: add or scale, and you stay inside</a></li><li><a href="#2-bases-and-coordinates-same-vector-different-ruler">2. Bases and coordinates: same vector, different ruler</a><ul><li><a href="#connection-to-llms-an-embedding-is-a-point-in-a-high-dimensional-space">Connection to LLMs: an embedding is a point in a high-dimensional space</a></li></ul></li><li><a href="#3-the-dot-product-how-much-two-vectors-point-the-same-way">3. The dot product: how much two vectors point the same way</a></li><li><a href="#4-the-norm-the-length-of-a-vector">4. The norm: the length of a vector</a></li><li><a href="#5-cosine-similarity-remove-length-compare-direction">5. Cosine similarity: remove length, compare direction</a><ul><li><a href="#connection-to-llms-the-core-calculation-in-search-and-attention">Connection to LLMs: the core calculation in search and attention</a></li></ul></li><li><a href="#summary">Summary</a></li></ul>
+  </aside>
+  
+  <div class="prose">
+    
+    <p><strong>Linear algebra</strong> is the first unit in my study of the foundations behind LLMs and agents. This is part 1 of the series and covers where everything starts: <strong>vectors, bases, and dot products</strong>.</p>
+
+<ul>
+  <li>Part 1: Vectors, bases, and dot products (this post)</li>
+  <li><a href="/cs/linear-algebra-02-matrix-rank-inverse/">Part 2: Matrices, rank, determinants, and inverses</a></li>
+  <li><a href="/cs/linear-algebra-03-eigen-svd-lora/">Part 3: Eigenvalues and SVD</a></li>
+</ul>
+
+<h2 id="1-vector-spaces-add-or-scale-and-you-stay-inside">1. Vector spaces: add or scale, and you stay inside</h2>
+
+<p>A <strong>vector space</strong> is a set you never leave by adding or by scalar multiplication (multiplying by a number). Add two vectors, or scale one by 2 or −1, and the result still belongs to the same space.</p>
+
+<p>The most familiar example is ℝⁿ, the space of vectors that list n numbers. As long as the rules hold, functions and matrices can form vector spaces too.</p>
+
+<p>Everything that follows builds on seeing a vector as <strong>a point in space, or the arrow from the origin to that point</strong>.</p>
+
+<h2 id="2-bases-and-coordinates-same-vector-different-ruler">2. Bases and coordinates: same vector, different ruler</h2>
+
+<p>A <strong>basis</strong> is a minimal set of vectors that can express every vector in the space in exactly one way. The number of basis vectors is the <strong>dimension</strong> of the space.</p>
+
+<p>It helps to think of a basis as a set of <strong>rulers</strong>. Coordinates record how many units of each ruler you need to reach the point. So <strong>the vector stays the same, but its coordinates change when you change the rulers.</strong> This is called a <strong>change of basis</strong>.</p>
+
+<p><img src="/assets/images/cs/linear-algebra/01-basis-change.svg" alt="The same vector v expressed in the standard basis and in a second, diagonal basis" /></p>
+
+<p>The red arrow v is <strong>exactly the same arrow</strong> in both pictures. Only the rulers, meaning the basis, have changed.</p>
+
+<ul>
+  <li><strong>① Standard basis</strong> e1=(1,0), e2=(0,1): go 3 units right and 2 units up to reach v.
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>v = 3·e1 + 2·e2   →   coordinates (3, 2)
+</code></pre></div>    </div>
+  </li>
+  <li><strong>② Diagonal basis</strong> b1=(1,1), b2=(−1,1): go 2.5 units along b1 and 0.5 units against b2 to reach the same v.
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>v = 2.5·b1 − 0.5·b2   →   coordinates (2.5, −0.5)
+</code></pre></div>    </div>
+    <p>Check: 2.5·(1,1) − 0.5·(−1,1) = (2.5+0.5, 2.5−0.5) = (3, 2) ✓</p>
+  </li>
+</ul>
+
+<p>This idea of measuring the same thing again with a different ruler returns in part 3 with eigenvalues and SVD.</p>
+
+<h3 id="connection-to-llms-an-embedding-is-a-point-in-a-high-dimensional-space">Connection to LLMs: an embedding is a point in a high-dimensional space</h3>
+
+<p>An LLM turns each token (a piece of a word) into a vector with, for example, 4,096 dimensions. This is an <strong>embedding</strong>. Having 4,096 dimensions means <strong>4,096 numbers measured with 4,096 rulers</strong>.</p>
+
+<p>In this space, the model learns a structure where similar meanings sit close together and relationships appear as directions. A famous example is <code class="language-plaintext highlighter-rouge">king − man + woman ≈ queen</code>. Adding and subtracting vectors carries meaning because embeddings live in a vector space.</p>
+
+<p>Later, when studying the Transformer, we will see embeddings multiplied by matrices to create queries and keys. That is also <strong>measuring the same word again with new rulers that suit a purpose</strong>. I will return to it, with the formulas, in the Transformer unit.</p>
+
+<h2 id="3-the-dot-product-how-much-two-vectors-point-the-same-way">3. The dot product: how much two vectors point the same way</h2>
+
+<p>The <strong>dot product</strong> multiplies matching entries and adds them all up.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>a = (3, 1),  b = (2, 2)
+a·b = 3·2 + 1·2 = 8
+</code></pre></div></div>
+
+<p>The calculation is simple, but the meaning matters. The dot product tells you, in one number, <strong>how much two vectors point in the same direction</strong>.</p>
+
+<p><img src="/assets/images/cs/linear-algebra/02-dot-product.svg" alt="Dot products of a reference vector a with three vectors b, c, and d that point in different directions" /></p>
+
+<p>Taking the dot product of a=(3,1) with each of the other vectors shows a pattern.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pair</th>
+      <th>Calculation</th>
+      <th>Result</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>a·b</td>
+      <td>3·2 + 1·2</td>
+      <td><strong>8</strong></td>
+      <td>Similar direction → large positive</td>
+    </tr>
+    <tr>
+      <td>a·c</td>
+      <td>3·(−1) + 1·3</td>
+      <td><strong>0</strong></td>
+      <td>Right angle → 0 (unrelated)</td>
+    </tr>
+    <tr>
+      <td>a·d</td>
+      <td>3·(−3) + 1·(−1)</td>
+      <td><strong>−10</strong></td>
+      <td>Opposite direction → negative</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In particular, <strong>two nonzero vectors with a dot product of 0 are perpendicular (orthogonal)</strong>. For example, u=(1,2) and w=(2,−1) give 1·2 + 2·(−1) = 0, so they are perpendicular.</p>
+
+<h2 id="4-the-norm-the-length-of-a-vector">4. The norm: the length of a vector</h2>
+
+<p>The <strong>norm</strong> is the length of a vector. It comes straight from the Pythagorean theorem.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>‖a‖ = √(3² + 1²) = √10 ≈ 3.16
+</code></pre></div></div>
+
+<p>The square of the norm is the dot product of a vector with itself: <code class="language-plaintext highlighter-rouge">‖a‖² = a·a = 3·3 + 1·1 = 10</code></p>
+
+<h2 id="5-cosine-similarity-remove-length-compare-direction">5. Cosine similarity: remove length, compare direction</h2>
+
+<p>The dot product depends on <strong>length</strong> as well as direction. Even for the same direction, longer vectors give a larger dot product. Dividing by the lengths leaves only <strong>direction</strong>, and that value is <strong>cosine similarity</strong>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cos θ = a·b / (‖a‖ ‖b‖)
+      = 8 / (3.16 × 2.83)
+      ≈ 0.89
+</code></pre></div></div>
+
+<p>The value always lies between −1 (exactly opposite) and 1 (exactly the same direction). In the figure above, a and d point in exactly opposite directions, so cos = −1.</p>
+
+<h3 id="connection-to-llms-the-core-calculation-in-search-and-attention">Connection to LLMs: the core calculation in search and attention</h3>
+
+<ul>
+  <li>In <strong>RAG</strong>, finding documents similar to a question means calculating the <strong>cosine similarity</strong> between the question embedding and each document embedding, then taking the highest values.</li>
+  <li>At the heart of <strong>attention</strong> in the Transformer is <strong>taking dot products between vectors to score how related they are</strong>.</li>
+</ul>
+
+<p>In other words, the dot product covered here is half of the Transformer formula.</p>
+
+<h2 id="summary">Summary</h2>
+
+<ul>
+  <li>A <strong>vector</strong> is a point (or arrow) in space, and a <strong>basis</strong> is the set of rulers that measures it. Change the rulers and the same vector gets different coordinates.</li>
+  <li>The <strong>dot product</strong> multiplies matching entries and adds them. It is large for similar directions, 0 at a right angle, and negative for opposite directions.</li>
+  <li>The <strong>norm</strong> is a vector’s length, and <strong>cosine similarity</strong> divides out length to compare direction alone.</li>
+  <li>Embeddings, RAG search, and attention scores all rest on these ideas.</li>
+</ul>
+
+<p>The next post covers <strong>how a matrix changes an entire space</strong>, and when that change loses information.</p>
+
+    <p class="back"><a href="/study/linear-algebra/">All Linear Algebra notes</a></p>
+    
+  </div>
+</article>
+
+
+    </main>
+    <footer>
+      <p><strong>JIBAEK JANG</strong> Seoul, Korea. FAAI LAB (Financial Agentic AI Laboratory) is my personal portfolio.</p>
+      <p><a href="mailto:jibaek.jang00@gmail.com">jibaek.jang00@gmail.com</a></p>
+      <p class="credit">Campus visuals: Hongik University Seoul Campus design by <a href="https://www.oma.com">OMA</a></p>
+    </footer>
+    <script src="/assets/js/site.js?v=1798901504"></script>
+  </body>
+</html>

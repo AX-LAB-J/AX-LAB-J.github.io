@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>2. Matrices, Rank, Determinants, and Inverses - FAAI LAB</title>
+    <meta name="description" content="The columns of a matrix show where the basis lands. A matrix that flattens space loses information, which is why it cannot be undone.">
+    <meta name="author" content="JIBAEK JANG">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="FAAI LAB">
+    <meta property="og:title" content="2. Matrices, Rank, Determinants, and Inverses">
+    <meta property="og:description" content="The columns of a matrix show where the basis lands. A matrix that flattens space loses information, which is why it cannot be undone.">
+    <meta property="og:url" content="https://ax-lab-j.github.io/cs/linear-algebra-02-matrix-rank-inverse/">
+    <meta property="article:published_time" content="2026-10-10T15:01:00+09:00">
+    <link rel="canonical" href="https://ax-lab-j.github.io/cs/linear-algebra-02-matrix-rank-inverse/">
+
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="FAAI LAB">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/site/favicon.svg?v=4">
+    <link rel="apple-touch-icon" href="/assets/images/site/apple-touch-icon.png?v=4">
+    <link rel="stylesheet" href="/assets/fonts/pretendard/pretendard.css">
+    <link rel="stylesheet" href="/assets/css/site.css?v=1798901504">
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="bar">
+      <a class="brand" href="/"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round"><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 182.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 182.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 182.0"/><path stroke-width="4.5" opacity="1" d="M72.0 18.0 115.2 65.8"/><path stroke-width="4.5" opacity="1" d="M72.0 72.0 103.0 83.7"/><path stroke-width="4.5" opacity="1" d="M72.0 128.0 103.0 116.3"/><path stroke-width="4.5" opacity="1" d="M72.0 182.0 115.2 134.2"/><circle cx="146" cy="100" r="46" stroke-width="7"/><path stroke-width="10.5" stroke-linejoin="miter" d="M139.1 126.5V73.2H167.6M124.2 94.3H162.6M124.2 110.4H157.7"/></g><g fill="currentColor"><circle cx="18.0" cy="48.0" r="12"/><circle cx="18.0" cy="100.0" r="12"/><circle cx="18.0" cy="152.0" r="12"/><circle cx="72.0" cy="18.0" r="12"/><circle cx="72.0" cy="72.0" r="12"/><circle cx="72.0" cy="128.0" r="12"/><circle cx="72.0" cy="182.0" r="12"/></g></svg>
+<span>FAAI LAB</span></a>
+      <nav aria-label="Main">
+        <a href="/profile/">Profile</a>
+        <a href="/experience/">Experience</a>
+        <a href="/paper-review/">Paper Review</a>
+        <a href="/study/" class="on">Study</a>
+        <a href="/corporate-analysis/">Corporate Analysis</a>
+        
+      </nav>
+    </header>
+    <div class="hero post">
+      <div>
+        <h1>2. Matrices, Rank, Determinants, and Inverses</h1>
+        <p>Oct 10, 2026</p>
+        
+      </div>
+    </div>
+    <main id="content">
+      
+<article class="read has-toc">
+  
+  <aside class="toc">
+    <strong>Contents</strong>
+    <ul><li><a href="#1-a-matrix-is-a-function">1. A matrix is a function</a><ul><li><a href="#the-columns-show-the-whole-transformation">The columns show the whole transformation</a></li></ul></li><li><a href="#2-matrix-multiplication-many-dot-products">2. Matrix multiplication: many dot products</a><ul><li><a href="#matrix--vector">Matrix × vector</a></li><li><a href="#matrix--matrix">Matrix × matrix</a></li><li><a href="#the-size-rule">The size rule</a></li><li><a href="#example-a-90-rotation-matrix">Example: a 90° rotation matrix</a></li><li><a href="#connection-to-llms">Connection to LLMs</a></li></ul></li><li><a href="#3-linear-independence-and-rank-the-dimensions-that-survive">3. Linear independence and rank: the dimensions that survive</a><ul><li><a href="#linear-independence">Linear independence</a></li><li><a href="#rank">Rank</a></li><li><a href="#after-flattening-different-inputs-give-the-same-output">After flattening, different inputs give the same output</a></li></ul></li><li><a href="#4-determinants-how-much-area-is-scaled">4. Determinants: how much area is scaled</a></li><li><a href="#5-inverses-the-matrix-that-rewinds-a-transformation">5. Inverses: the matrix that rewinds a transformation</a><ul><li><a href="#numbers-first">Numbers first</a></li><li><a href="#there-and-back">There and back</a></li><li><a href="#the-22-inverse-formula">The 2×2 inverse formula</a></li><li><a href="#when-there-is-no-inverse">When there is no inverse</a></li><li><a href="#connection-to-llms-1">Connection to LLMs</a></li></ul></li><li><a href="#summary">Summary</a></li></ul>
+  </aside>
+  
+  <div class="prose">
+    
+    <p>This is part 2 of the linear algebra series. Part 1 looked at vectors and dot products. This one covers <strong>matrices, which change the entire space</strong> those vectors live in.</p>
+
+<ul>
+  <li><a href="/cs/linear-algebra-01-vectors-basis-dot-product/">Part 1: Vectors, bases, and dot products</a></li>
+  <li>Part 2: Matrices, rank, determinants, and inverses (this post)</li>
+  <li><a href="/cs/linear-algebra-03-eigen-svd-lora/">Part 3: Eigenvalues and SVD</a></li>
+</ul>
+
+<h2 id="1-a-matrix-is-a-function">1. A matrix is a function</h2>
+
+<p>Multiply a vector x by a matrix A and you get a new vector Ax. A matrix is <strong>a function that takes a vector and returns a vector</strong>. It does more than move one point: it stretches, tilts, and rotates the whole space.</p>
+
+<p><img src="/assets/images/cs/linear-algebra/03-matrix-transform.svg" alt="Matrix A turning the unit square into a parallelogram" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">A = [2 1; 0 1]</code> is a 2×2 matrix whose first row is (2, 1) and second row is (0, 1). Multiplying by A turns the gray square into the green parallelogram.</p>
+
+<h3 id="the-columns-show-the-whole-transformation">The columns show the whole transformation</h3>
+
+<p>Column 1 of A is (2, 0) and column 2 is (1, 1). In the figure, e1=(1,0) moved to (2,0) and e2=(0,1) moved to (1,1).</p>
+
+<blockquote>
+  <p><strong>Each column of a matrix = where a basis vector lands</strong></p>
+</blockquote>
+
+<p>Once you know where the basis goes, you know where every other vector goes. Any vector is a combination of basis vectors, so you combine the landed basis vectors in the same proportions. For x = (1, 1):</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ax = 1·(2,0) + 1·(1,1) = (3, 1)
+</code></pre></div></div>
+
+<p>Think of it as mixing the columns of A in the amounts given by the coordinates of x. The idea of a basis from part 1 applies directly.</p>
+
+<h2 id="2-matrix-multiplication-many-dot-products">2. Matrix multiplication: many dot products</h2>
+
+<p>Matrix multiplication looks complicated at first, but there is one key point: <strong>matrix multiplication = doing many dot products</strong>.</p>
+
+<h3 id="matrix--vector">Matrix × vector</h3>
+
+<p><img src="/assets/images/cs/linear-algebra/04-matvec.svg" alt="Matrix-vector multiplication shown as a dot product for each row" /></p>
+
+<p>Take the dot product of <strong>each row</strong> of A with x to get the matching entry of the result. The colors in the figure show the pairs.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[2 1] [1]   [2·1 + 1·1]   [3]
+[0 1] [1] = [0·1 + 1·1] = [1]
+</code></pre></div></div>
+
+<p>This matches the (3, 1) we found by mixing columns. The two views are the same calculation seen differently.</p>
+
+<ul>
+  <li><strong>To calculate</strong>, use rows: row · vector = one entry of the result</li>
+  <li><strong>To understand the meaning</strong>, use columns: where the basis goes</li>
+</ul>
+
+<h3 id="matrix--matrix">Matrix × matrix</h3>
+
+<p>Repeat the calculation above for <strong>each column</strong> of B. The entry at (row i, column j) of the result is <strong>row i of A · column j of B</strong>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A = [2 1]    B = [1 0]
+    [0 1]        [1 1]
+
+AB (1,1) = (2,1)·(1,1) = 2+1 = 3
+AB (1,2) = (2,1)·(0,1) = 0+1 = 1
+AB (2,1) = (0,1)·(1,1) = 0+1 = 1
+AB (2,2) = (0,1)·(0,1) = 0+1 = 1
+
+AB = [3 1]
+     [1 1]
+</code></pre></div></div>
+
+<p>Multiplying matrices means <strong>chaining transformations</strong>. BA means “transform by A, then by B.” Reversing the order to calculate BA gives <code class="language-plaintext highlighter-rouge">[2 1; 2 2]</code>, so <strong>AB ≠ BA</strong> here. Order matters for transformations, just as putting on socks and then shoes differs from putting on shoes and then socks.</p>
+
+<h3 id="the-size-rule">The size rule</h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(m×n) × (n×p) = (m×p)
+</code></pre></div></div>
+
+<p>The <strong>number of columns</strong> in the first matrix must equal the <strong>number of rows</strong> in the second. A row and a column need the same length to have a dot product.</p>
+
+<p>A common example in LLMs: embedding <code class="language-plaintext highlighter-rouge">(1×4096)</code> × weights <code class="language-plaintext highlighter-rouge">(4096×128)</code> = result <code class="language-plaintext highlighter-rouge">(1×128)</code>. A 4,096-dimensional vector becomes a 128-dimensional one.</p>
+
+<h3 id="example-a-90-rotation-matrix">Example: a 90° rotation matrix</h3>
+
+<p>Apply <code class="language-plaintext highlighter-rouge">R = [0 −1; 1 0]</code> to the basis:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>R(1,0) = (0·1 + (−1)·0, 1·1 + 0·0) = (0, 1)
+R(0,1) = (0·0 + (−1)·1, 1·0 + 0·1) = (−1, 0)
+</code></pre></div></div>
+
+<p>e1, which pointed right, now points up. e2, which pointed up, now points left. R <strong>rotates the whole space 90° counterclockwise</strong>.</p>
+
+<h3 id="connection-to-llms">Connection to LLMs</h3>
+
+<p>Nearly every layer of a neural network is <strong>a matrix multiplication plus a nonlinear function</strong>. The weight matrices in a Transformer are functions that transform the embedding space into another space suited to a purpose.</p>
+
+<h2 id="3-linear-independence-and-rank-the-dimensions-that-survive">3. Linear independence and rank: the dimensions that survive</h2>
+
+<h3 id="linear-independence">Linear independence</h3>
+
+<p>Vectors are <strong>linearly independent</strong> if none of them can be made by mixing the others.</p>
+
+<p>(1, 2) and (2, 4) are <strong>not independent</strong>, because <code class="language-plaintext highlighter-rouge">(2,4) = 2·(1,2)</code>. They look like two vectors, but there is only one direction.</p>
+
+<h3 id="rank">Rank</h3>
+
+<p>The <strong>rank</strong> is <strong>the number of independent columns of a matrix</strong>, or in other words <strong>the number of dimensions that survive the transformation</strong>.</p>
+
+<p><img src="/assets/images/cs/linear-algebra/05-rank.svg" alt="A rank-2 matrix keeps the plane, while a rank-1 matrix flattens it to a line" /></p>
+
+<ul>
+  <li>Left, <code class="language-plaintext highlighter-rouge">A = [2 1; 0 1]</code>: the columns (2,0) and (1,1) point in different directions. The plane stays a plane. <strong>Rank 2</strong></li>
+  <li>Right, <code class="language-plaintext highlighter-rouge">M = [1 2; 2 4]</code>: the columns (1,2) and (2,4) point the same way. The whole plane is flattened onto one line (y = 2x). <strong>Rank 1</strong></li>
+</ul>
+
+<p>Note that rank is <strong>the number of independent columns, not the number of columns</strong>. If the columns of a 3×3 matrix are (1,0,0), (0,1,0), and (1,1,0), there are three columns but the rank is <strong>2</strong>, because the third is the sum of the first two: <code class="language-plaintext highlighter-rouge">(1,1,0) = (1,0,0) + (0,1,0)</code>. This matrix flattens three-dimensional space onto the plane z = 0 (the xy-plane).</p>
+
+<h3 id="after-flattening-different-inputs-give-the-same-output">After flattening, different inputs give the same output</h3>
+
+<p>To see what a lower rank does in practice, apply M = [1 2; 2 4] to some vectors.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>M(2, −1):  row 1 = 1·2 + 2·(−1) = 0
+           row 2 = 2·2 + 4·(−1) = 0     →  (0, 0)
+M(0, 0)  = (0, 0)
+</code></pre></div></div>
+
+<p>The nonzero vector (2, −1) and the origin <strong>both go to (0, 0)</strong>. Here is an even clearer example.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>M(1, 0)  = (1·1 + 2·0,  2·1 + 4·0)  = (1, 2)
+M(3, −1) = (1·3 − 2,    2·3 − 4)    = (1, 2)
+</code></pre></div></div>
+
+<p>(1, 0) and (3, −1) are entirely different points, yet both go to (1, 2).</p>
+
+<p>So if someone says, “I multiplied by M and got (1, 2). What did I start with?”, you cannot answer. It could have been (1, 0) or (3, −1). <strong>The information is gone.</strong></p>
+
+<p>Why does this happen? The two columns of M point the same way, so every point of the plane is pressed onto the line y = 2x. As two dimensions become one, <strong>everything along the direction (2, −1) becomes 0</strong>.</p>
+
+<h2 id="4-determinants-how-much-area-is-scaled">4. Determinants: how much area is scaled</h2>
+
+<p>The <strong>determinant (det)</strong> is a single number that tells you whether space is flattened.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>det of [a b; c d] = ad − bc
+</code></pre></div></div>
+
+<p>The absolute value of det is <strong>how many times larger the area becomes</strong>. A negative sign means the space is also flipped.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">A = [2 1; 0 1]</code>: det = 2·1 − 1·0 = <strong>2</strong>. A square of area 1 becomes a parallelogram of area 2, matching the figure above.</li>
+  <li><code class="language-plaintext highlighter-rouge">M = [1 2; 2 4]</code>: det = 1·4 − 2·2 = <strong>0</strong>. The area is 0, so the square is flattened to a line.</li>
+</ul>
+
+<blockquote>
+  <p><strong>det = 0 ⇔ space is flattened ⇔ the matrix does not have full rank</strong></p>
+</blockquote>
+
+<h2 id="5-inverses-the-matrix-that-rewinds-a-transformation">5. Inverses: the matrix that rewinds a transformation</h2>
+
+<h3 id="numbers-first">Numbers first</h3>
+
+<p>To undo multiplying by 3, multiply by 1/3: <code class="language-plaintext highlighter-rouge">3 × 1/3 = 1</code>. That 1/3 is the reciprocal of 3.</p>
+
+<p>Matrices work the same way. The matrix that undoes the transformation A is its <strong>inverse, A⁻¹</strong>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A⁻¹A = I   (I: the identity matrix, which changes nothing)
+</code></pre></div></div>
+
+<h3 id="there-and-back">There and back</h3>
+
+<p><img src="/assets/images/cs/linear-algebra/06-inverse.svg" alt="A vector transformed by A and returned to the original by the inverse" /></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A   = [2 1; 0 1]
+A(1,1)   = (2+1, 0+1)       = (3, 1)    ← transformed
+A⁻¹ = [0.5 −0.5; 0 1]
+A⁻¹(3,1) = (1.5−0.5, 0+1)   = (1, 1)    ← back to the original
+</code></pre></div></div>
+
+<p>For an intuitive picture, the inverse of a 90° rotation is a −90° rotation, and the inverse of stretching the x-axis by 2 is shrinking it by ½.</p>
+
+<h3 id="the-22-inverse-formula">The 2×2 inverse formula</h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[a b; c d]⁻¹ = (1/det) · [d −b; −c a]
+</code></pre></div></div>
+
+<p>Swap the diagonal entries, flip the signs of the others, and divide by det. For A, det = 2, so:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A⁻¹ = (1/2) · [1 −1; 0 2] = [0.5 −0.5; 0 1]
+</code></pre></div></div>
+
+<h3 id="when-there-is-no-inverse">When there is no inverse</h3>
+
+<p>The formula divides by det. <strong>If det = 0, you cannot divide by 0, so there is no inverse.</strong></p>
+
+<p>That is the case with M = [1 2; 2 4]. It flattens the plane to a line and sends many points to one, so there is no way to rewind. It is the same reason the number 0 has no reciprocal.</p>
+
+<p>Everything so far now connects.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Matrix</th>
+      <th>Column directions</th>
+      <th>Rank</th>
+      <th>det</th>
+      <th>Inverse</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A = [2 1; 0 1]</td>
+      <td>Different</td>
+      <td>2</td>
+      <td>2</td>
+      <td>Exists</td>
+    </tr>
+    <tr>
+      <td>M = [1 2; 2 4]</td>
+      <td>Same</td>
+      <td>1</td>
+      <td>0</td>
+      <td>Does not exist</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="connection-to-llms-1">Connection to LLMs</h3>
+
+<p>Neural networks take care to avoid this kind of flattening so that information is not lost. At the same time, some designs, such as LoRA and attention heads, <strong>compress to a low dimension on purpose to keep only what matters</strong>. Both make sense from one question: can it be undone, and so is the information preserved?</p>
+
+<p>LoRA in particular starts from rank. The weight matrices of an LLM are huge, such as 4096×4096, but <strong>the change needed for fine-tuning is concentrated in only a few directions</strong>. So LoRA learns that change with a matrix of very low rank. Part 3 explains exactly how, using SVD.</p>
+
+<h2 id="summary">Summary</h2>
+
+<ul>
+  <li><strong>A matrix is a function that transforms space</strong>, and its <strong>columns show where the basis lands</strong>.</li>
+  <li><strong>Matrix multiplication</strong> repeats the dot product of a row and a column. It chains transformations, so order matters (in general, AB ≠ BA).</li>
+  <li><strong>Rank</strong> is the number of independent columns, or the dimensions that survive. When rank drops, different inputs give the same output and information is lost.</li>
+  <li>The <strong>determinant</strong> tells you how area scales. If det = 0, space is flattened.</li>
+  <li>The <strong>inverse</strong> rewinds a transformation. It does not exist when det = 0.</li>
+</ul>
+
+<p>The next post covers <strong>eigenvectors</strong>, which show the directions that form a matrix’s skeleton, and <strong>SVD</strong>, which breaks any matrix into simple steps.</p>
+
+    <p class="back"><a href="/study/linear-algebra/">All Linear Algebra notes</a></p>
+    
+  </div>
+</article>
+
+
+    </main>
+    <footer>
+      <p><strong>JIBAEK JANG</strong> Seoul, Korea. FAAI LAB (Financial Agentic AI Laboratory) is my personal portfolio.</p>
+      <p><a href="mailto:jibaek.jang00@gmail.com">jibaek.jang00@gmail.com</a></p>
+      <p class="credit">Campus visuals: Hongik University Seoul Campus design by <a href="https://www.oma.com">OMA</a></p>
+    </footer>
+    <script src="/assets/js/site.js?v=1798901504"></script>
+  </body>
+</html>

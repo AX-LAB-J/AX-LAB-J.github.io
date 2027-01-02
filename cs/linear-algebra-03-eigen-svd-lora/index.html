@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>3. Eigenvalues and SVD - FAAI LAB</title>
+    <meta name="description" content="Seen along the right axes, even a complicated matrix just splits, stretches, and recombines. Keep only the heavy pieces and far fewer numbers give almost the same matrix. That is the idea behind LoRA.">
+    <meta name="author" content="JIBAEK JANG">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="FAAI LAB">
+    <meta property="og:title" content="3. Eigenvalues and SVD">
+    <meta property="og:description" content="Seen along the right axes, even a complicated matrix just splits, stretches, and recombines. Keep only the heavy pieces and far fewer numbers give almost the same matrix. That is the idea behind LoRA.">
+    <meta property="og:url" content="https://ax-lab-j.github.io/cs/linear-algebra-03-eigen-svd-lora/">
+    <meta property="article:published_time" content="2026-10-10T15:02:00+09:00">
+    <link rel="canonical" href="https://ax-lab-j.github.io/cs/linear-algebra-03-eigen-svd-lora/">
+
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="FAAI LAB">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/site/favicon.svg?v=4">
+    <link rel="apple-touch-icon" href="/assets/images/site/apple-touch-icon.png?v=4">
+    <link rel="stylesheet" href="/assets/fonts/pretendard/pretendard.css">
+    <link rel="stylesheet" href="/assets/css/site.css?v=1798901504">
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="bar">
+      <a class="brand" href="/"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round"><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 48.0 72.0 182.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 100.0 72.0 182.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 18.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 72.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 128.0"/><path stroke-width="3.4" opacity="0.8" d="M18.0 152.0 72.0 182.0"/><path stroke-width="4.5" opacity="1" d="M72.0 18.0 115.2 65.8"/><path stroke-width="4.5" opacity="1" d="M72.0 72.0 103.0 83.7"/><path stroke-width="4.5" opacity="1" d="M72.0 128.0 103.0 116.3"/><path stroke-width="4.5" opacity="1" d="M72.0 182.0 115.2 134.2"/><circle cx="146" cy="100" r="46" stroke-width="7"/><path stroke-width="10.5" stroke-linejoin="miter" d="M139.1 126.5V73.2H167.6M124.2 94.3H162.6M124.2 110.4H157.7"/></g><g fill="currentColor"><circle cx="18.0" cy="48.0" r="12"/><circle cx="18.0" cy="100.0" r="12"/><circle cx="18.0" cy="152.0" r="12"/><circle cx="72.0" cy="18.0" r="12"/><circle cx="72.0" cy="72.0" r="12"/><circle cx="72.0" cy="128.0" r="12"/><circle cx="72.0" cy="182.0" r="12"/></g></svg>
+<span>FAAI LAB</span></a>
+      <nav aria-label="Main">
+        <a href="/profile/">Profile</a>
+        <a href="/experience/">Experience</a>
+        <a href="/paper-review/">Paper Review</a>
+        <a href="/study/" class="on">Study</a>
+        <a href="/corporate-analysis/">Corporate Analysis</a>
+        
+      </nav>
+    </header>
+    <div class="hero post">
+      <div>
+        <h1>3. Eigenvalues and SVD</h1>
+        <p>Oct 10, 2026</p>
+        
+      </div>
+    </div>
+    <main id="content">
+      
+<article class="read has-toc">
+  
+  <aside class="toc">
+    <strong>Contents</strong>
+    <ul><li><a href="#1-eigenvalues-and-eigenvectors-directions-that-do-not-change">1. Eigenvalues and eigenvectors: directions that do not change</a><ul><li><a href="#why-it-matters-the-skeleton-of-a-matrix">Why it matters: the skeleton of a matrix</a></li><li><a href="#how-to-find-eigenvalues">How to find eigenvalues</a></li><li><a href="#connection-to-rank">Connection to rank</a></li><li><a href="#connection-to-llms">Connection to LLMs</a></li></ul></li><li><a href="#2-svd-any-matrix-in-three-steps">2. SVD: any matrix in three steps</a><ul><li><a href="#2-1-good-axes">2-1. Good axes</a></li><li><a href="#2-2-singular-values-how-much-each-axis-is-stretched">2-2. Singular values: how much each axis is stretched</a></li><li><a href="#2-3-u-σ-vᵀ-split-stretch-recombine">2-3. U, Σ, Vᵀ: split, stretch, recombine</a></li></ul></li><li><a href="#3-a-sum-of-rank-1-pieces">3. A sum of rank-1 pieces</a></li><li><a href="#4-low-rank-approximation-keep-the-heavy-pieces">4. Low-rank approximation: keep the heavy pieces</a><ul><li><a href="#why-do-it-the-savings-for-large-matrices">Why do it: the savings for large matrices</a></li></ul></li><li><a href="#5-lora-a-few-pieces-are-enough-for-the-change">5. LoRA: a few pieces are enough for the change</a></li><li><a href="#summary">Summary</a></li></ul>
+  </aside>
+  
+  <div class="prose">
+    
+    <p>This is the third and final part of the linear algebra series. It covers <strong>eigenvalues</strong>, which reveal the skeleton of a matrix, and <strong>SVD (singular value decomposition)</strong>, which breaks any matrix into simple steps. It then shows how these lead to <strong>LoRA</strong>, a method for fine-tuning LLMs.</p>
+
+<ul>
+  <li><a href="/cs/linear-algebra-01-vectors-basis-dot-product/">Part 1: Vectors, bases, and dot products</a></li>
+  <li><a href="/cs/linear-algebra-02-matrix-rank-inverse/">Part 2: Matrices, rank, determinants, and inverses</a></li>
+  <li>Part 3: Eigenvalues and SVD (this post)</li>
+</ul>
+
+<p>Nearly every example here uses one matrix, <strong>A = [2 1; 1 2]</strong>. Looking at the same matrix from several angles ties the ideas together.</p>
+
+<h2 id="1-eigenvalues-and-eigenvectors-directions-that-do-not-change">1. Eigenvalues and eigenvectors: directions that do not change</h2>
+
+<p>Multiplying by a matrix changes the direction of most vectors. But for certain special vectors, <strong>the line they lie on stays the same and only the length changes.</strong> Such a vector is an <strong>eigenvector</strong>, and the scaling factor is its <strong>eigenvalue λ (lambda)</strong>.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Av = λv
+</code></pre></div></div>
+
+<p><img src="/assets/images/cs/linear-algebra/07-eigen.svg" alt="Eigenvectors keeping their direction under matrix A, compared with an ordinary vector whose direction changes" /></p>
+
+<p>Apply A = [2 1; 1 2] to several vectors:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A(1, 1)  = (2+1, 1+2) = (3, 3)  = 3 × (1, 1)     same direction, 3×  → λ = 3
+A(1, −1) = (2−1, 1−2) = (1, −1) = 1 × (1, −1)    same direction, 1×  → λ = 1
+A(1, 0)  = (2, 1)                                direction changes → not an eigenvector
+</code></pre></div></div>
+
+<h3 id="why-it-matters-the-skeleton-of-a-matrix">Why it matters: the skeleton of a matrix</h3>
+
+<p>On the surface, A is a complicated transformation that mixes and twists. Seen along its eigenvectors, it is only <strong>“3× along (1,1) and 1× along (1,−1).”</strong> Use the eigenvectors as the basis and the matrix becomes a simple stretch. This is the <strong>change of basis</strong> from part 1 again.</p>
+
+<h3 id="how-to-find-eigenvalues">How to find eigenvalues</h3>
+
+<p><strong>With a diagonal matrix, you can read them off.</strong> Apply A = [3 0; 0 2] to the basis:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A(1,0) = (3·1 + 0·0, 0·1 + 2·0) = (3, 0) = 3·(1,0)   → λ = 3
+A(0,1) = (3·0 + 0·1, 0·0 + 2·1) = (0, 2) = 2·(0,1)   → λ = 2
+</code></pre></div></div>
+
+<p>This matrix only stretches x by 3 and y by 2, so <strong>the diagonal entries are the eigenvalues</strong>.</p>
+
+<p><strong>If the matrix is not diagonal</strong>, follow these steps.</p>
+
+<p>Rearranging <code class="language-plaintext highlighter-rouge">Av = λv</code> gives <code class="language-plaintext highlighter-rouge">(A − λI)v = 0</code>. For a nonzero v to go to 0, (A − λI) <strong>must flatten space</strong>. As part 2 showed, the determinant tells us when that happens. So:</p>
+
+<blockquote>
+  <p><strong>Eigenvalues: solve det(A − λI) = 0 → Eigenvectors: put each λ into (A − λI)v = 0 and solve</strong></p>
+</blockquote>
+
+<p>For A = [2 1; 1 2]:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Step 1. Eigenvalues
+A − λI = [2−λ  1 ; 1  2−λ]
+det = (2−λ)(2−λ) − 1·1 = 0
+(2−λ)² = 1  →  2−λ = ±1  →  λ = 1 or 3
+
+Step 2. Eigenvector for λ = 3
+(A − 3I)v = [−1  1; 1  −1][x; y] = [0; 0]
+→ −x + y = 0  →  x = y  →  v = (1, 1)
+</code></pre></div></div>
+
+<p>Solving for λ = 1 the same way gives x = −y, or (1, −1). These are the green and blue vectors in the figure.</p>
+
+<h3 id="connection-to-rank">Connection to rank</h3>
+
+<p><strong>If an eigenvalue is 0</strong>, that direction is scaled by 0 and flattened. In part 2, M = [1 2; 2 4] has eigenvalue 0 along (2, −1). That is why M(2,−1) = (0,0), and why M had no inverse.</p>
+
+<h3 id="connection-to-llms">Connection to LLMs</h3>
+
+<p>Directions with large eigenvalues are <strong>the most important directions</strong> in the data or transformation. PCA, often used to visualize embeddings in 2D, relies on this. SVD, covered next, extends the idea to <strong>every matrix</strong>.</p>
+
+<h2 id="2-svd-any-matrix-in-three-steps">2. SVD: any matrix in three steps</h2>
+
+<p>SVD asks one question.</p>
+
+<blockquote>
+  <p><strong>“Can this complicated transformation be broken into very simple steps?”</strong></p>
+</blockquote>
+
+<p>The answer is that <strong>any matrix</strong> can be broken down like this.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A = U Σ Vᵀ
+</code></pre></div></div>
+
+<p><img src="/assets/images/cs/linear-algebra/08-svd.svg" alt="SVD turning a circle into an ellipse by rotating, stretching, and rotating" /></p>
+
+<p>Multiply a circle (vectors of length 1 in every direction) by a matrix and you get an ellipse. SVD shows that process in three stages.</p>
+
+<h3 id="2-1-good-axes">2-1. Good axes</h3>
+
+<p>For A = [2 1; 1 2], (1,1) and (1,−1) were <strong>directions that A stretches without twisting</strong>. Along the usual axis (1,0), A stretches and twists at once, which is complicated. Along these diagonals it is simply 3× one way and 1× the other. That makes them <strong>good axes</strong>.</p>
+
+<p>For a general matrix, the good axes are <strong>input axes at right angles to each other that go to output axes also at right angles to each other</strong>. For a matrix like A, which is symmetric with positive eigenvalues, the input and output axes are the same and match the eigenvectors. In general they differ. Eigendecomposition works for only some square matrices, but SVD <strong>always</strong> finds such axes, even for <strong>rectangular matrices</strong> such as 4096×128. That is why it is used so much more in practice.</p>
+
+<h3 id="2-2-singular-values-how-much-each-axis-is-stretched">2-2. Singular values: how much each axis is stretched</h3>
+
+<p>Each good axis has a scaling factor, called its <strong>singular value</strong>. They are written in descending order, σ₁ ≥ σ₂ ≥ …, and are never negative. For A, <strong>σ₁ = 3 and σ₂ = 1</strong>. In the figure, half the length of the ellipse’s long axis is σ₁, and half the length of its short axis is σ₂.</p>
+
+<p>A singular value tells you <strong>how important a direction is</strong>. A direction stretched 3× strongly shapes the result, while a direction scaled by 0.01 barely affects it. Think of the singular value as <strong>a score for how much that direction matters</strong>.</p>
+
+<h3 id="2-3-u-σ-vᵀ-split-stretch-recombine">2-3. U, Σ, Vᵀ: split, stretch, recombine</h3>
+
+<p>We use three matrices to see a complicated transformation as <strong>three simple steps we can understand</strong>. Let us multiply A by (1, 0) again, this time along the good axes.</p>
+
+<p><img src="/assets/images/cs/linear-algebra/09-components.svg" alt="Vector (1,0) split along two diagonals, scaled by 3 and 1, and recombined into (2,1)" /></p>
+
+<p><strong>① Extract the components (the job of Vᵀ)</strong></p>
+
+<p>Split the input (1, 0) into pieces along the good axes. This is just what we did in part 1, when we measured v = (3, 2) in another basis and got (2.5, −0.5).</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(1, 0) = 0.5·(1, 1) + 0.5·(1, −1)
+</code></pre></div></div>
+
+<p>Check: 0.5·(1,1) + 0.5·(1,−1) = (0.5+0.5, 0.5−0.5) = (1, 0) ✓</p>
+
+<p>That means “0.5 along (1,1) and 0.5 along (1,−1).” Since we are measuring overlap with each axis, the calculation is a <strong>dot product</strong>. Finding these numbers is the job of Vᵀ. (The actual matrix V uses axes of length 1, so its numbers differ by a constant factor.)</p>
+
+<p><strong>② Stretch (the job of Σ)</strong></p>
+
+<p>Scale each piece by the singular value of its axis.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Along (1, 1):   0.5 × 3 = 1.5
+Along (1, −1):  0.5 × 1 = 0.5
+</code></pre></div></div>
+
+<p><strong>③ Recombine (the job of U)</strong></p>
+
+<p>Place the stretched pieces along the output directions and add them together.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1.5·(1, 1) + 0.5·(1, −1) = (1.5+0.5, 1.5−0.5) = (2, 1)
+</code></pre></div></div>
+
+<p>This is <strong>the same</strong> as calculating A(1,0) directly: <code class="language-plaintext highlighter-rouge">(2·1 + 1·0, 1·1 + 2·0) = (2, 1)</code> ✓</p>
+
+<p>So <code class="language-plaintext highlighter-rouge">A = U Σ Vᵀ</code> is a formula for <strong>“split (Vᵀ) → stretch (Σ) → recombine (U).”</strong></p>
+
+<ul>
+  <li>Vᵀ and U can rotate or flip, but do not change lengths (for square matrices).</li>
+  <li><strong>All the actual change in size is in Σ.</strong> The key information about the matrix is gathered in its singular values.</li>
+</ul>
+
+<p>U and V are the same for A, but in general the good input axes (V) and output axes (U) differ, so we write them separately.</p>
+
+<h2 id="3-a-sum-of-rank-1-pieces">3. A sum of rank-1 pieces</h2>
+
+<p>Looking again at the process above, A combines <strong>two independent jobs</strong>.</p>
+
+<ul>
+  <li>Job 1: extract the (1,1) component, scale it by <strong>3</strong>, and send it out along (1,1)</li>
+  <li>Job 2: extract the (1,−1) component, scale it by <strong>1</strong>, and send it out along (1,−1)</li>
+</ul>
+
+<p>Each job can be written as a matrix.</p>
+
+<p><img src="/assets/images/cs/linear-algebra/10-rank1-sum.svg" alt="Matrix [2 1; 1 2] as the sum of two rank-1 matrices with weights 3 and 1" /></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Job 1 = 3 × [0.5  0.5; 0.5  0.5]  = [1.5  1.5; 1.5  1.5]
+Job 2 = 1 × [0.5 −0.5; −0.5 0.5]  = [0.5 −0.5; −0.5 0.5]
+Sum                               = [2 1; 1 2] = A ✓
+</code></pre></div></div>
+
+<p>Each job sends its results <strong>in only one direction</strong>. All of its rows share the same ratio and its output is a single line, so it has <strong>rank 1</strong>. A is therefore a sum of rank-1 pieces, and the number in front of each piece (3 and 1) is its singular value, or <strong>weight</strong>.</p>
+
+<p>In symbols:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A = σ₁u₁v₁ᵀ + σ₂u₂v₂ᵀ + σ₃u₃v₃ᵀ + …
+</code></pre></div></div>
+
+<ul>
+  <li><strong>vᵢ</strong>: which direction to extract (a good input axis)</li>
+  <li><strong>σᵢ</strong>: how much to scale (the singular value, or weight)</li>
+  <li><strong>uᵢ</strong>: which direction to send it out (a good output axis)</li>
+</ul>
+
+<p>uᵢvᵢᵀ is a column vector times a row vector, so it always has rank 1. For example, if u₁ = v₁ = (1,1)/√2, then u₁v₁ᵀ = [0.5 0.5; 0.5 0.5], the matrix in job 1.</p>
+
+<h2 id="4-low-rank-approximation-keep-the-heavy-pieces">4. Low-rank approximation: keep the heavy pieces</h2>
+
+<p>The pieces have different weights, so <strong>dropping the light ones barely changes the result.</strong></p>
+
+<p>Drop the piece of A with weight 1 and keep the piece with weight 3:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>A ≈ [1.5 1.5; 1.5 1.5]     (original A = [2 1; 1 2])
+</code></pre></div></div>
+
+<p>That is fairly close. With one piece left, it is a <strong>rank-1 approximation</strong>. Keeping the first r pieces, which have the largest singular values, is called a <strong>rank-r, or low-rank, approximation</strong>. In the SVD figure, this is like the ellipse becoming almost a line when σ₂ is very small. Ignoring the short axis hardly changes the shape.</p>
+
+<h3 id="why-do-it-the-savings-for-large-matrices">Why do it: the savings for large matrices</h3>
+
+<p>The gain is small for a 2×2 matrix but enormous for large ones.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>4096×4096 matrix          = about 16.8 million numbers
+One piece = u(4096) + v(4096) + σ(1) ≈ 8,200 numbers
+8 pieces                  ≈ 65,000 numbers
+</code></pre></div></div>
+
+<p>If only the first eight singular values are large and the rest are near 0, <strong>storing eight pieces gives almost the same matrix</strong>. Memory and computation fall to about 1/256 while the key information stays. Image compression works the same way: treat a photo as a matrix, keep a few dozen of the largest singular values, and it is still recognizable.</p>
+
+<p>Low-rank approximation is worthwhile because it <strong>greatly reduces memory and computation while keeping the important information</strong>.</p>
+
+<h2 id="5-lora-a-few-pieces-are-enough-for-the-change">5. LoRA: a few pieces are enough for the change</h2>
+
+<p>Fine-tuning an LLM changes a weight matrix W into <code class="language-plaintext highlighter-rouge">W + ΔW</code>. If W is 4096×4096, ΔW also has about 16.8 million numbers. A model can contain hundreds of such matrices, so training them all is very expensive.</p>
+
+<p>LoRA (Hu et al., 2021) assumes that <strong>the change ΔW produced by fine-tuning has low intrinsic rank</strong>, with only the first few singular values large and the rest near 0. It therefore learns ΔW in low-rank form from the start.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ΔW = B · A
+B: 4096 × 8,   A: 8 × 4096   →  ΔW has rank at most 8
+
+Numbers to train: 4096·8 + 8·4096 ≈ 65,000   (originally about 16.8 million)
+</code></pre></div></div>
+
+<p>By the size rule from part 2, (4096×8) × (8×4096) = (4096×4096), the same size as the original weights. Because it passes through 8 dimensions, its rank is at most 8. The numbers to train fall to <strong>about 1/256</strong>, and performance is often close to full fine-tuning.</p>
+
+<p>LoRA takes the low-rank approximation described here, <strong>expressing the change with only r rank-1 pieces</strong>, and applies it directly to training.</p>
+
+<h2 id="summary">Summary</h2>
+
+<ul>
+  <li>An <strong>eigenvector</strong> keeps its direction when multiplied by the matrix, and its <strong>eigenvalue</strong> is the scaling factor. Find it with <code class="language-plaintext highlighter-rouge">det(A − λI) = 0</code>.</li>
+  <li><strong>SVD</strong> breaks any matrix into <strong>“split along good axes (Vᵀ) → stretch each axis by its singular value (Σ) → recombine (U).”</strong></li>
+  <li><strong>Singular values</strong> score the importance of each direction, and all the actual change in size is in them.</li>
+  <li>A matrix is <strong>a sum of rank-1 pieces</strong>, <code class="language-plaintext highlighter-rouge">σ₁u₁v₁ᵀ + σ₂u₂v₂ᵀ + …</code>. Drop the pieces with small singular values and you get a <strong>low-rank approximation</strong>.</li>
+  <li><strong>LoRA</strong> learns the fine-tuning change as a low-rank matrix from the start, cutting the numbers to train by a factor of hundreds.</li>
+</ul>
+
+<p>This completes the linear algebra unit. Matrix calculus will come with backpropagation in the calculus and optimization unit. The next unit is <strong>probability and information theory</strong>, which explains the loss functions used in language models.</p>
+
+    <p class="back"><a href="/study/linear-algebra/">All Linear Algebra notes</a></p>
+    
+  </div>
+</article>
+
+
+    </main>
+    <footer>
+      <p><strong>JIBAEK JANG</strong> Seoul, Korea. FAAI LAB (Financial Agentic AI Laboratory) is my personal portfolio.</p>
+      <p><a href="mailto:jibaek.jang00@gmail.com">jibaek.jang00@gmail.com</a></p>
+      <p class="credit">Campus visuals: Hongik University Seoul Campus design by <a href="https://www.oma.com">OMA</a></p>
+    </footer>
+    <script src="/assets/js/site.js?v=1798901504"></script>
+  </body>
+</html>
